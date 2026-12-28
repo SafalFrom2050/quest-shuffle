@@ -10,6 +10,8 @@
   <a href="#install-with-codex"><strong>Install with Codex</strong></a> ·
   <a href="https://github.com/SafalFrom2050/quest-shuffle/archive/refs/heads/main.zip">Download ZIP</a> ·
   <a href="preview/working.gif">Watch the spell changes</a> ·
+  <a href="jade-spin/">Jade Spin logos</a> ·
+  <a href="HANDOFF.md">Agent handoff</a> ·
   <a href="LICENSE">MIT License</a>
 </p>
 
@@ -66,6 +68,10 @@ The destination should contain [pet.json](quest-shuffle/pet.json) and [spriteshe
 Download a fresh ZIP or run `git pull --ff-only` in a clean clone. On Windows, run `.\Install-Quest.ps1 -Update` from that folder. The installer saves the previous Quest files under `pet-backups` in your Codex home before replacing changed files. For a manual update, back up the old pair and copy the new pair together.
 
 Refresh the pet list after an update. If Codex still shows the old animation, reopen the app. To switch back, choose your previous pet under **Settings → Pets**.
+
+## Jade Spin
+
+Quest’s gold clasp and jade colors also appear in a looping profile logo. [Watch Sunset and Midnight together](jade-spin/exports/Jade-Spin-V2-Preview.gif) or [browse the GIFs, animated WebPs and source](jade-spin/). The [agent handoff](HANDOFF.md) explains how to continue the animation on another computer.
 
 ## Credits and license
 

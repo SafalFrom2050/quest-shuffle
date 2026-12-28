@@ -1,4 +1,8 @@
-# Quest installation guide for Codex
+# Quest Shuffle and Jade Spin
+
+For the animated profile logo, start with [HANDOFF.md](HANDOFF.md) and work in [jade-spin](jade-spin/). Its source and exports are independent of the pet. The instructions below apply to the desktop pet.
+
+## Quest installation guide for Codex
 
 Use these steps when the user asks to install, select or update Quest on a computer. Reading this repository alone requires no changes to the computer.
 
