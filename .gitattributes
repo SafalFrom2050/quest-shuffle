@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.gif binary
 *.webp binary
+*.png binary
 *.json text eol=lf
 *.ps1 text eol=lf

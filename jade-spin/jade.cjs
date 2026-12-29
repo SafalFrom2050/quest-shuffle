@@ -1,6 +1,7 @@
 // Geometric lighting and ink work, all painted in the local frame of a blade.
 const {createCanvas,Path2D}=require('@napi-rs/canvas')
-const {drawings,clamp,step,lerp,phase,position}=require('./poses.cjs')
+const {step,lerp,position}=require('./poses.cjs')
+const {duration}=require('./timing.cjs')
 const ink='#190c24',deep='#003752',cyan='#00cfc9',lit='#fffab0'
 function point(p,t,v=0){
  // v crosses the face from its upper ridgeline to the shadowed edge.
@@ -51,13 +52,22 @@ function subtip(p,dx,dy,amount=.4){
  const c=point(p,.125,1.02),d=point(p,.27,1)
  return [x,y,...a,...b,...end,...c,...d,...end]
 }
-function facet(ctx,p,style,glint){
- const a=point(p,0),b=point(p,1),c=point(p,.5,.5),s=shade(ctx,p),ri=path(p)
+function facet(ctx,p,style,glint,joined){
+ const a=point(p,0),b=point(p,1),s=shade(ctx,p),ri=path(p)
  const G=(...colors)=>grad(ctx,a,b,...colors),H=(...colors)=>grad(ctx,point(p,.15,.02),point(p,.94,.55),...colors)
- ctx.fillStyle=G('#006777','#004063','#002646');ctx.fill(ri)
+ // Both faces of the left fork meet the same jade color at the curl.
+ if(joined&&style==='b')ctx.fillStyle=G('#008591','#048d91','#21f2ca')
+ else if(joined&&(style==='e'||style==='fold'))ctx.fillStyle=G('#007788','#04abae','#1cead0')
+ else ctx.fillStyle=G('#006777','#004063','#002646')
+ ctx.fill(ri)
  ctx.save();ctx.clip(ri)
  const sin=k=>Math.sin(Math.PI*k)
  switch(style){
+ case 'fold':
+   s(G('#03eee5','#05aeb9','#16dfcf'),0,1,-.03,t=>1-.37*sin(t))
+   s(G('#c8ff9c','#17d6b6','#06a9b100'),0,.73,t=>.46*t,t=>.46*t+.48*sin(t))
+   s(G('#08768b00','#00778a','#04abae00'),.22,.89,t=>1-.35*sin(t),1.02)
+   break
  case 'j':
    s(G('#099191','#006781','#003955'),0,1,-.04,t=>.74+.17*sin(t))
    s(G('#00aebb','#05d5c6','#05c4bd','#01848e'),0,1,-.04,t=>.2+.56*sin(t)**.64)
@@ -69,6 +79,15 @@ function facet(ctx,p,style,glint){
    s('#009a91',.01,.45,t=>.73+.15*sin(t),t=>.73+.15*sin(t)+.15*sin(t)**2)
    s(grad(ctx,[193,264],[197,394],'#00d9cc','#62fcdf','#00b8ad'),.015,.505,t=>.34+.17*sin(t),t=>.34+.17*sin(t)+.24*sin(t))
    s('#acffdf',.05,.36,t=>.25+.3*t,t=>.25+.3*t+.18*sin(t)**2)
+   if(joined){
+     // Carry the light from the incoming tip into the first bend of the curl.
+     const join=ctx.createRadialGradient(...a,0,...a,68)
+     join.addColorStop(0,'#1cead0')
+     join.addColorStop(.5,'#0acebfad')
+     join.addColorStop(1,'#08bcb900')
+     ctx.fillStyle=join
+     ctx.fill(ri)
+   }
    break
  case 'c':
    s(H('#17c5bc','#007d89','#096d82'),0,1,-.04,t=>.8-.07*sin(t))
@@ -81,6 +100,13 @@ function facet(ctx,p,style,glint){
    s('#fffeb1',0,.26,-.02,t=>.22*(1-t))
    break
  case 'd':case 'e':
+   if(joined&&style==='e'){
+     s(G('#005068','#007984','#01b9b7','#1cead0'),0,1,-.04,t=>.92-.13*sin(t))
+     s(G('#23f6db','#00c8c4','#0fddcd','#1cead0'),0,1,-.03,t=>.54+.18*sin(t))
+     s(G('#b0fff1','#43ffe6','#00d6cf'),0,.91,-.04,t=>.28*sin(t)**.65)
+     s(G('#fff89d','#f2fff0','#69ffeb'),0,.64,-.02,t=>.14*sin(t))
+     break
+   }
    s(G('#006771','#00889c','#00576d'),0,.975,-.045,t=>.78+.1*sin(t))
    s(G('#28f5de','#01c6c8','#03bdb9','#00838c'),0,1,-.03,t=>.68+.075*Math.sin(5*t))
    s(H('#2bffdd','#00e3d2','#05dcd0','#0aa5b8'),.01,.72,-.02,t=>.18+.345*sin(t)**.83+.08*Math.cos(3*t))
@@ -88,8 +114,20 @@ function facet(ctx,p,style,glint){
    s(G('#ffffc6','#fffde7','#bbfff3'),.047,style==='d'?.37:.53,t=>.05+.17*t,t=>.05+.17*t+.17*sin(t)**1.25)
    s(lit,0,.19,-.025,t=>.21*(1-t))
    if(style==='d')s(G('#00a2a3','#04bbb6','#08e0c3'),.38,.97,t=>.003+.45*t,t=>.003+.45*t+.29*sin(t))
+   if(joined){
+     // Fade the underside into the inner hook before the long point turns.
+     const light=grad(ctx,point(p,.16,1),point(p,.66,1),'#06beb500','#08b6aee6','#06c8b6e6','#009caa00')
+     s(light,0,1,t=>.67+.075*Math.sin(5*t),1.02)
+   }
    break
  case 'b':
+   if(joined){
+     s(G('#009d9a','#00b09f','#21f2ca'),0,1,-.04,t=>.87-.16*sin(t))
+     s(G('#6be99a','#2deabe','#21f2ca'),0,1,-.03,t=>.61+.15*sin(t))
+     s(G('#fcffa9','#83ffb1','#34edbe'),0,1,t=>.49*t,t=>.49*t+.36*sin(t))
+     s(G('#fff9ab','#edffb2','#54efc6'),0,.74,-.02,t=>.24*sin(t))
+     break
+   }
    s(G('#00a6a0','#004b76','#004264'),0,1,-.03,t=>.85-.09*sin(t))
    s(G('#77ebad','#13d7b3','#00b9ab'),0,1,-.03,t=>.54+.23*sin(t))
    s(G('#f9ff93','#4eea94','#4bffa8'),0,1,t=>.33*Math.sin(4*t)+.76*t,t=>.33*Math.sin(4*t)+.76*t+.31*sin(t))
@@ -108,39 +146,54 @@ function facet(ctx,p,style,glint){
  }
  ctx.restore()
 }
-function vanes(ctx,o,t,q,night){
+function vanes(ctx,o,t,night,outline){
  let parts=[],f=o.fork
  const add=(key,dx,dy)=>{
    let shape=o[key]
-   if(Math.hypot(dx,dy)>4){
+   if(key==='e'&&o.fold){
+     parts.push([o.fold,'fold'])
+   }else if(Math.hypot(dx,dy)>4){
      let flag=subtip(shape,dx,dy,key==='d'?.32:.45)
-     parts.push([flag,'small',key])
+     parts.push([flag,'small'])
    }
-   parts.push([shape,key,key])
+   parts.push([shape,key])
  }
- add('j',0,0);add('b',0,0);add('c',f[2],f[3]);add('d',f[0],f[1]);add('e',f[4],f[5])
+ const split=t>150?step(duration,duration-10,t):0
+ add('j',0,0)
+ // On the return the bottom tip tucks behind the upper sweep.
+ if(split)add('e',f[4],f[5])
+ add('b',9*split,22*split);add('c',f[2],f[3]);add('d',f[0],f[1])
+ if(!split)add('e',f[4],f[5])
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round'
- for(let pass of [0,1]){
-   ctx.save();if(pass===0)ctx.translate(0,5)
-   ctx.lineWidth=pass?12:13;ctx.strokeStyle=pass?ink:night?'#001020':'#d65b14'
-   if(!pass)ctx.globalAlpha*=.54
-   for(let [p] of parts){ctx.stroke(path(p))}
-   ctx.restore()
+ if(outline){
+   ctx.lineWidth=7;ctx.strokeStyle=ink;ctx.stroke(outline)
+   ctx.clip(outline,'evenodd')
+   ctx.fillStyle=grad(ctx,[187,88],[270,423],'#24dec6','#008e99','#006a85','#005272')
+   ctx.fillRect(0,0,512,512)
+   if(o.offset)ctx.translate(...o.offset)
+ }else{
+   for(let pass of [0,1]){
+     ctx.save();if(pass===0)ctx.translate(0,5)
+     ctx.lineWidth=pass?10:11;ctx.strokeStyle=pass?ink:night?'#001020':'#d65b14'
+     if(!pass)ctx.globalAlpha*=.54
+     for(let [p] of parts){ctx.stroke(path(p))}
+     ctx.restore()
+   }
  }
- const z=t>180?(t-229)/31:t<41?(t+8)/31:(t-52)/29
- for(let [p,key,parent] of parts){
+ const z=t>180?(t-duration+8)/31:t<41?(t+8)/31:(t-52)/29
+ for(let [p,key] of parts){
    let v={j:.29,d:0,e:-.17,c:-.27,b:.08}[key]??-2
-   facet(ctx,p,key,z+v)
+   facet(ctx,p,key,z+v,!!o.fold)
  }
  ctx.restore()
 }
 module.exports={point,path,grad,vanes,ink}
 if(require.main===module){
  let fs=require('node:fs')
- for(let t of [0,6,12,19,42,48,85,210,225]){
+ for(let t of [0,6,12,18,42,48,84,208]){
   const c=createCanvas(512,512),ctx=c.getContext('2d')
   ctx.fillStyle='#ffab15';ctx.fillRect(0,0,512,512)
-  const v=position(t);vanes(ctx,v,t,phase(t),false)
+  const v=position(t);vanes(ctx,v,t,false)
   let [x,y,r]=v.star;ctx.fillStyle='yellow';ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.beginPath()
   ctx.moveTo(x,y-r);ctx.lineTo(x+r*.4,y-r*.4);ctx.lineTo(x+r,y);ctx.lineTo(x+r*.4,y+r*.4);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.4,y+r*.4);ctx.lineTo(x-r,y);ctx.lineTo(x-r*.4,y-r*.4);ctx.closePath();ctx.fill();ctx.stroke()
   fs.writeFileSync('qa/j'+t+'.png',c.toBuffer('image/png'))

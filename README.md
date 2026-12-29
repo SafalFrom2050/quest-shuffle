@@ -71,7 +71,9 @@ Refresh the pet list after an update. If Codex still shows the old animation, re
 
 ## Jade Spin
 
-Quest’s gold clasp and jade colors also appear in a looping profile logo. [Watch Sunset and Midnight together](jade-spin/exports/Jade-Spin-V2-Preview.gif) or [browse the GIFs, animated WebPs and source](jade-spin/). The [agent handoff](HANDOFF.md) explains how to continue the animation on another computer.
+The final profile logo is **Midnight Quest Shuffle · Spring V2 Snap**. [Watch the 512 px WebP](jade-spin/shuffle/Midnight-Quest-Shuffle-Color-Ripple-Spring-V2-Snap.webp), [get the compact profile GIF](jade-spin/exports/Midnight-Quest-Profile.gif) or [save the opening pose](jade-spin/exports/Midnight-Quest-Profile.png).
+
+[Earlier editions](jade-spin/shuffle/) · [Original Jade Spin logos](jade-spin/) · [Create a theme](jade-spin/shuffle/THEMES.md) · [Agent handoff](HANDOFF.md)
 
 ## Credits and license
 

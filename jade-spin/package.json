@@ -5,6 +5,12 @@
   "description": "A looping, vector-drawn jade emblem with two color editions.",
   "scripts": {
     "build": "node build.cjs",
+    "build:shuffle": "node shuffle/build.cjs",
+    "build:profile": "node shuffle/profile.cjs",
+    "preview:theme": "node shuffle/theme.cjs",
+    "compare:shuffle": "node shuffle/compare.cjs",
+    "test:shuffle": "node shuffle/verify.cjs",
+    "compare": "node compare.cjs",
     "test": "node verify.cjs",
     "verify:files": "node verify.cjs --files"
   },
